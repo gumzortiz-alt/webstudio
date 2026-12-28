@@ -1,0 +1,221 @@
+{
+  "skills": {
+    "3d-website-builder": {
+      "commit": "325d8ba22464cd21de405968d17f7bf1e4ab22ac",
+      "computedHash": "72fd12a4b78964b74f17dfa8969b93750392f1c19c6335b5004df3090bfafc81",
+      "installMode": "copy",
+      "skillPath": "plugins/motionsites-web-builder/skills/3d-website-builder/SKILL.md",
+      "source": "Motionsites-AI/claude-skill",
+      "sourceType": "github"
+    },
+    "alpha-cutout": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "1aff37e67ecc43108b0f5ae7d0999731af0440394d768facacfa44ace1f0fd71",
+      "installMode": "copy",
+      "skillPath": "skills/alpha-cutout/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "cinematic-scroll": {
+      "commit": "e967ba4467e09164f3c89ce9568606fd0013c628",
+      "computedHash": "f4bb0172f4b4c2305aec62553f2651f40d214e207be66a8a92571c10061cbf9b",
+      "installMode": "copy",
+      "skillPath": "skills/cinematic-scroll/SKILL.md",
+      "source": "MustBeSimo/web-design-studio",
+      "sourceType": "github"
+    },
+    "cinematic-scroll-websites": {
+      "commit": "325d8ba22464cd21de405968d17f7bf1e4ab22ac",
+      "computedHash": "bc0684e55cb8837117fddf4e4de8b590b6debaa0f0771672c5d729d063f896fa",
+      "installMode": "copy",
+      "skillPath": "plugins/motionsites-web-builder/skills/cinematic-scroll-websites/SKILL.md",
+      "source": "Motionsites-AI/claude-skill",
+      "sourceType": "github"
+    },
+    "cursor-rig": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "e01ddbed9359b6f9a2171b0e1e6c7bf3918af166b54ba0b09a3e77fc2c82de07",
+      "installMode": "copy",
+      "skillPath": "skills/cursor-rig/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "designs-by-kore": {
+      "commit": "5a82b1ee85eddbdbd0aa551bcd1e7bb9f276a812",
+      "computedHash": "922b402a6a148b058b9cfd96c26157f58f3fbd1af4dd692c11c7b433b3766dff",
+      "installMode": "copy",
+      "skillPath": "plugins/designs-by-kore/skills/designs-by-kore/SKILL.md",
+      "source": "blackbrainpy/designs-by-kore",
+      "sourceType": "github"
+    },
+    "elix-scroll-3d": {
+      "commit": "eb1d49028a03cefb394585994d45e893c934b074",
+      "computedHash": "8f3e27d5fc24d3fa0b6181be46181ddee2ab30920d8731854190acf6644a4af0",
+      "installMode": "copy",
+      "skillPath": "skills/elix-scroll-3d/SKILL.md",
+      "source": "ElixIsmael/elix-scroll-3d",
+      "sourceType": "github"
+    },
+    "exploded-view": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "d38867e16185466d3d77ce5afc310558cc196766cbaa2ffd8dd5e9c0d5894f85",
+      "installMode": "copy",
+      "skillPath": "skills/exploded-view/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "frame-capture": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "0fe8cd9574c752366342b60288b3d86a0842e8a55fd2050ca2e68ec67a752c1c",
+      "installMode": "copy",
+      "skillPath": "skills/frame-capture/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-frameworks": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "25f2f1f85c3d7a6431623c50e894af58213cc96d4e6660564be80ca011b883f6",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-frameworks/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-performance": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-plugins": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "328b52a98e9704c0349ba2cee23a6a92376c06b6b1fd3e60e5c20395b55e25e8",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-react": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-timeline": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "622140f48b7aa6bcf2f4d4c050b8fa20effa533688a1650854f5ffc1be169a0b",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-utils": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "d05b56284eea0118d481b8c673aff27cae66199282995bfe78315785f561002d",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "launch-page-strategy": {
+      "commit": "e967ba4467e09164f3c89ce9568606fd0013c628",
+      "computedHash": "d6975c81249bb2ff5c42015f8afdf91d8012ddf4aeba77a9b063a5a7434c0f4f",
+      "installMode": "copy",
+      "skillPath": "skills/launch-page-strategy/SKILL.md",
+      "source": "MustBeSimo/web-design-studio",
+      "sourceType": "github"
+    },
+    "motion-assets": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "44fae00b504782e5989b08cbdce1d8657880096d7adb54f3b791d43d68c666f1",
+      "installMode": "copy",
+      "skillPath": "skills/motion-assets/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "motionsites-web-builder": {
+      "commit": "325d8ba22464cd21de405968d17f7bf1e4ab22ac",
+      "computedHash": "62f9e38fa52147d2540de21f201addeac1b4f1bbd41879f0e60c1436de5448c7",
+      "installMode": "copy",
+      "skillPath": "plugins/motionsites-web-builder/skills/motionsites-web-builder/SKILL.md",
+      "source": "Motionsites-AI/claude-skill",
+      "sourceType": "github"
+    },
+    "render-reel": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "a78ef4d9e5b4204f6ebb271bf3f46cf7bc86df5b8f5af61dccbf8042708ab904",
+      "installMode": "copy",
+      "skillPath": "skills/render-reel/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "scroll-audit": {
+      "commit": "e967ba4467e09164f3c89ce9568606fd0013c628",
+      "computedHash": "ee28809667ea97a94793d974993acd60acdc74fc53ca1fabbf50d785c2e8dbb4",
+      "installMode": "copy",
+      "skillPath": "skills/scroll-audit/SKILL.md",
+      "source": "MustBeSimo/web-design-studio",
+      "sourceType": "github"
+    },
+    "scroll-craft": {
+      "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+      "computedHash": "313906594cddf8d38d2d5cd3eda0436d7f4c912808d5255e1d579fcb8b8befaf",
+      "installMode": "copy",
+      "skillPath": "plugins/nateherk-design/skills/scroll-craft/SKILL.md",
+      "source": "nateherkai/scroll-craft",
+      "sourceType": "github"
+    },
+    "scroll-film": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "74cea33c2ebb74a8b2f5a175bb732e3ca9fbff2cff500bf309a39f11f3c7a0d1",
+      "installMode": "copy",
+      "skillPath": "skills/scroll-film/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "site-check": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "022dbba61a3d482f6d8fd4d63f56249d66eeabf55139ff871c6f243294406045",
+      "installMode": "copy",
+      "skillPath": "skills/site-check/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    },
+    "threejs-cinematic-scenes": {
+      "commit": "97cabb3a2703d4793ac7ae94aba950fd8318267a",
+      "computedHash": "7ae9a7669159e0aaf5f28f463b320d3acbf5663733810f31ecb8ea92694d66dd",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-cinematic-scenes/SKILL.md",
+      "source": "michaelheina/threejs-cinematic-skill-for-agents",
+      "sourceType": "github"
+    },
+    "threejs-scene": {
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "computedHash": "a58bb8062356c2b7e96bb1e69d4b49fa3073dcebf6859928c41190cce472b758",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-scene/SKILL.md",
+      "source": "Moh4696/open-3d-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

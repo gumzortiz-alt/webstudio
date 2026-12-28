@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nocturne Resonators</title>
+<meta name="description" content="Demo showcase for the award-web skill: GSAP ScrollTrigger, Lenis smooth scroll, and a WebGL hero. Nocturne is a fictional brand." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" />
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --surface:#141416;
+    --ivory:#ece7dd;
+    --muted:#8a857c;
+    --line:#26262a;
+    --accent:#e8b84b;
+    --accent-deep:#c8912a;
+    --display:"Bodoni Moda", Georgia, "Times New Roman", serif;
+    --body:"Archivo", system-ui, -apple-system, sans-serif;
+    --mono:"Space Mono", ui-monospace, "SFMono-Regular", monospace;
+    --step-0:1rem;
+    --step-1:1.28rem;
+    --step-2:1.6rem;
+    --step-3:2.05rem;
+    --gutter:clamp(1.25rem, 4vw, 4rem);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--ivory);
+    font-family:var(--body);
+    font-size:var(--step-0);
+    line-height:1.6;
+    font-weight:400;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  /* atmosphere behind the canvas */
+  body::before{
+    content:"";
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 8%, rgba(232,184,75,0.10), transparent 55%),
+      radial-gradient(90% 70% at 80% 100%, rgba(200,145,42,0.08), transparent 60%),
+      var(--bg);
+  }
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+  .poster{position:fixed;inset:0;z-index:1;display:none;
+    background:radial-gradient(60% 60% at 50% 42%, rgba(232,184,75,0.28), rgba(10,10,12,0) 62%)}
+  main{position:relative;z-index:2}
+  a{color:inherit;text-decoration:none}
+
+  /* scroll progress */
+  .progress{position:fixed;top:0;left:0;height:2px;width:100%;transform:scaleX(0);
+    transform-origin:0 50%;background:var(--accent);z-index:60}
+
+  /* custom cursor */
+  .cursor{position:fixed;top:0;left:0;width:30px;height:30px;border:1px solid var(--accent);
+    border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:70;
+    mix-blend-mode:difference;transition:width .28s cubic-bezier(.2,.7,.2,1),height .28s cubic-bezier(.2,.7,.2,1),background .28s;will-change:transform}
+  .cursor.grow{width:64px;height:64px;background:rgba(232,184,75,0.12)}
+  @media (hover:none){.cursor{display:none}}
+
+  /* shared layout */
+  .wrap{max-width:1280px;margin:0 auto;padding-inline:var(--gutter)}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--accent);font-weight:700}
+  .muted{color:var(--muted)}
+  .measure{max-width:62ch}
+
+  /* nav */
+  header.nav{position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.4rem var(--gutter);mix-blend-mode:difference}
+  .mark{font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:.02em}
+  .mark b{color:var(--accent);font-style:italic}
+  .nav-links{display:flex;gap:2rem;font-family:var(--mono);font-size:.74rem;
+    letter-spacing:.16em;text-transform:uppercase}
+  .nav-links a{position:relative}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-4px;height:1px;width:0;
+    background:var(--accent);transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  .nav-links a:hover::after{width:100%}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  /* hero */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+    padding-block:8rem 4rem}
+  .hero .kicker{display:flex;gap:1rem;align-items:center;margin-bottom:2rem}
+  .hero .kicker .rule{height:1px;width:64px;background:var(--line)}
+  .hero h1{font-family:var(--display);font-weight:500;
+    font-size:clamp(4rem,17vw,15rem);line-height:.86;letter-spacing:-.03em;
+    text-wrap:balance}
+  .hero h1 .it{font-style:italic;font-weight:400;color:var(--accent)}
+  .hero .sub{display:flex;justify-content:space-between;align-items:flex-end;
+    gap:2rem;margin-top:2.5rem;flex-wrap:wrap}
+  .hero .sub p{max-width:34ch;font-size:var(--step-1);color:#cfc9bd}
+  .scroll-cue{font-family:var(--mono);font-size:.7rem;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.7rem}
+  .scroll-cue .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);
+    animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+
+  /* char-reveal masks */
+  .line-mask{overflow:hidden;display:block;padding-bottom:.12em;margin-bottom:-.12em}
+  .char{display:inline-block;will-change:transform}
+
+  /* generic reveal */
+  [data-reveal]{opacity:0}
+
+  /* manifesto */
+  .manifesto{padding-block:clamp(7rem,15vw,16rem)}
+  .manifesto .grid{display:grid;grid-template-columns:1fr;gap:3rem}
+  @media(min-width:900px){.manifesto .grid{grid-template-columns:0.9fr 1.4fr;gap:6rem}}
+  .bignum{font-family:var(--display);font-size:clamp(6rem,14vw,13rem);
+    line-height:.8;font-weight:500;color:transparent;-webkit-text-stroke:1px var(--accent-deep)}
+  .manifesto h2{font-family:var(--display);font-weight:500;
+    font-size:clamp(2rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+  .manifesto h2 em{color:var(--accent);font-style:italic}
+  .manifesto p{margin-top:2rem;color:#c3bdb1;font-size:var(--step-1)}
+
+  /* pinned resonance act */
+  .stage{height:100svh;display:flex;align-items:center;overflow:hidden}
+  .stage .inner{width:100%}
+  .stage .lead{font-family:var(--mono);font-size:.74rem;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem}
+  .stage h3{font-family:var(--display);font-weight:500;
+    font-size:clamp(2.4rem,6.5vw,6.5rem);line-height:.98;letter-spacing:-.025em}
+  .specrow{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:3rem;
+    border:1px solid var(--line);background:var(--line)}
+  @media(min-width:800px){.specrow{grid-template-columns:repeat(4,1fr)}}
+  .spec{background:var(--bg);padding:1.5rem 1.4rem}
+  .spec .k{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted)}
+  .spec .v{font-family:var(--display);font-size:2rem;margin-top:.5rem;
+    font-variant-numeric:tabular-nums}
+  .spec .v small{font-family:var(--mono);font-size:.8rem;color:var(--accent);margin-left:.2rem}
+
+  /* horizontal collection */
+  .collection{padding-block:clamp(5rem,10vw,9rem) 0}
+  .collection .head{display:flex;justify-content:space-between;align-items:flex-end;
+    flex-wrap:wrap;gap:1rem;margin-bottom:3rem}
+  .collection h2{font-family:var(--display);font-weight:500;
+    font-size:clamp(2.4rem,6vw,5rem);line-height:1;letter-spacing:-.02em}
+  .h-wrap{overflow:hidden}
+  .h-track{display:flex;gap:2rem;padding-block:2rem 6rem;padding-inline:var(--gutter);
+    width:max-content}
+  .card{width:min(78vw,420px);flex:0 0 auto;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--surface),#0d0d10);padding:2rem;
+    display:flex;flex-direction:column;justify-content:space-between;min-height:60vh;
+    transition:border-color .4s,transform .4s}
+  .card:hover{border-color:var(--accent-deep);transform:translateY(-6px)}
+  .card .idx{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--muted)}
+  .card .visual{flex:1;margin:1.5rem 0;border-radius:2px;position:relative;overflow:hidden;
+    background:#0a0a0c}
+  .card .visual::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(60% 60% at 50% 45%, rgba(232,184,75,var(--glow,.25)), transparent 65%)}
+  .card .visual::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(0deg,transparent 0 6px,rgba(236,231,221,.04) 6px 7px)}
+  .card h4{font-family:var(--display);font-size:2.1rem;font-weight:500;line-height:1}
+  .card .price{font-family:var(--mono);font-size:.8rem;color:var(--accent);margin-top:.6rem}
+
+  /* feature split */
+  .feature{padding-block:clamp(7rem,14vw,15rem)}
+  .feature .grid{display:grid;grid-template-columns:1fr;gap:3rem;align-items:center}
+  @media(min-width:900px){.feature .grid{grid-template-columns:1.1fr .9fr;gap:5rem}}
+  .feature .art{aspect-ratio:4/5;border:1px solid var(--line);position:relative;overflow:hidden;
+    background:radial-gradient(80% 80% at 30% 20%, #1c1c20, #0a0a0c)}
+  .feature .art .orb2{position:absolute;inset:0;
+    background:radial-gradient(42% 42% at 50% 55%, var(--accent), var(--accent-deep) 40%, transparent 72%);
+    filter:blur(2px);opacity:.9;will-change:transform}
+  .feature .art .grain{position:absolute;inset:0;mix-blend-mode:overlay;opacity:.5;
+    background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0deg 1deg,transparent 1deg 2deg)}
+  .feature h2{font-family:var(--display);font-weight:500;
+    font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+  .feature ul{list-style:none;margin-top:2.2rem;border-top:1px solid var(--line)}
+  .feature li{padding:1.15rem 0;border-bottom:1px solid var(--line);
+    display:flex;gap:1.2rem;align-items:baseline}
+  .feature li .n{font-family:var(--mono);font-size:.72rem;color:var(--accent);min-width:2.4em}
+  .feature li p{color:#c3bdb1}
+  .feature li b{font-family:var(--body);font-weight:600;color:var(--ivory)}
+
+  /* closing */
+  .closing{min-height:92svh;display:flex;flex-direction:column;justify-content:center;
+    padding-block:8rem;text-align:center}
+  .closing h2{font-family:var(--display);font-weight:500;
+    font-size:clamp(3rem,11vw,10rem);line-height:.9;letter-spacing:-.03em}
+  .closing h2 em{font-style:italic;color:var(--accent)}
+  .closing .cta{margin-top:3rem;display:inline-flex;align-self:center;align-items:center;gap:.8rem;
+    font-family:var(--mono);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;
+    border:1px solid var(--line);padding:1.1rem 2rem;border-radius:2px;transition:.35s}
+  .closing .cta:hover{border-color:var(--accent);background:var(--accent);color:#0a0a0c}
+
+  footer{border-top:1px solid var(--line);padding-block:3rem;position:relative;z-index:2;
+    background:var(--bg)}
+  footer .row{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted);
+    text-transform:uppercase}
+  footer .fict{color:var(--accent-deep)}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important}
+    [data-reveal]{opacity:1!important}
+    .cursor{display:none}
+  }
+</style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="poster" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="mark">Nocturne<b>.</b></div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#craft">Craft</a>
+      <a href="#collection">Collection</a>
+      <a href="#sound">Sound</a>
+      <a href="#order">Reserve</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-label="Introduction">
+      <div class="kicker">
+        <span class="rule"></span>
+        <span class="eyebrow">Resonant objects · Est. 2019</span>
+      </div>
+      <h1 data-split>Night<span class="it">song</span></h1>
+      <div class="sub">
+        <p data-reveal>Hand-tuned acoustic resonators that turn a room into an instrument after dark.</p>
+        <div class="scroll-cue" data-reveal><span class="dot"></span> Scroll to listen</div>
+      </div>
+    </section>
+
+    <section class="manifesto wrap" id="craft" aria-label="Manifesto">
+      <div class="grid">
+        <div class="bignum" data-reveal>01</div>
+        <div>
+          <p class="eyebrow" data-reveal>The philosophy</p>
+          <h2 data-reveal>We build one object, and we build it until it <em>disappears</em> into the sound.</h2>
+          <p class="measure" data-reveal>No line-ups, no annual refresh. A single resonator, refined across six years and forty prototypes — machined from a solid billet, tuned by ear, and finished so the eye rests while the ear works. Restraint is the feature.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage wrap" id="sound" aria-label="Resonance">
+      <div class="inner">
+        <p class="lead" data-stage-el>02 — Resonance</p>
+        <h3 data-stage-el>A body that<br>breathes with the<br><em style="font-style:italic;color:var(--accent)">room.</em></h3>
+        <div class="specrow" data-stage-el>
+          <div class="spec"><div class="k">Frequency floor</div><div class="v">28<small>Hz</small></div></div>
+          <div class="spec"><div class="k">Billet mass</div><div class="v">6.4<small>kg</small></div></div>
+          <div class="spec"><div class="k">Tuning passes</div><div class="v">40<small>×</small></div></div>
+          <div class="spec"><div class="k">Made per year</div><div class="v">120</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="collection" id="collection" aria-label="Collection">
+      <div class="wrap head">
+        <div>
+          <p class="eyebrow" data-reveal>03 — The collection</p>
+          <h2 data-reveal>Four finishes.<br>One instrument.</h2>
+        </div>
+        <p class="muted measure" data-reveal style="font-family:var(--mono);font-size:.78rem;letter-spacing:.06em">Drag or scroll →</p>
+      </div>
+      <div class="h-wrap">
+        <div class="h-track">
+          <article class="card" style="--glow:.30"><div class="idx">M—01</div><div class="visual"></div><div><h4>Umbra</h4><div class="price">Blackened brass · $4,200</div></div></article>
+          <article class="card" style="--glow:.45"><div class="idx">M—02</div><div class="visual"></div><div><h4>Ember</h4><div class="price">Patinated bronze · $4,600</div></div></article>
+          <article class="card" style="--glow:.22"><div class="idx">M—03</div><div class="visual"></div><div><h4>Alabaster</h4><div class="price">Raw aluminium · $3,900</div></div></article>
+          <article class="card" style="--glow:.55"><div class="idx">M—04</div><div class="visual"></div><div><h4>Aurum</h4><div class="price">24k leaf · $7,800</div></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature wrap" aria-label="Details">
+      <div class="grid">
+        <div class="art" data-reveal><div class="orb2" data-parallax="0.12"></div><div class="grain"></div></div>
+        <div>
+          <p class="eyebrow" data-reveal>04 — Anatomy</p>
+          <h2 data-reveal>Every gram is where the ear needs it.</h2>
+          <ul>
+            <li data-reveal><span class="n">01</span><p><b>Monobody chamber.</b> Cut from one block so there are no seams to rattle at volume.</p></li>
+            <li data-reveal><span class="n">02</span><p><b>Floating diaphragm.</b> Suspended on tuned filaments, not glued — it moves like a drum skin.</p></li>
+            <li data-reveal><span class="n">03</span><p><b>Ported base.</b> A hand-reamed throat that drops the floor to a felt 28 Hz.</p></li>
+            <li data-reveal><span class="n">04</span><p><b>Ear-tuned finish.</b> Each unit is voiced by a person, then signed inside the port.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing wrap" id="order" aria-label="Reserve">
+      <h2 data-split>Hear the <em>dark.</em></h2>
+      <a class="cta" href="#" data-cursor>Reserve a listening →</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap row">
+      <span>Nocturne Resonators</span>
+      <span class="fict">A fictional brand — demo for the award-web skill</span>
+      <span>GSAP · Lenis · WebGL</span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script>
+  (function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var isTouch = window.matchMedia('(hover: none)').matches;
+
+    /* ---------- helper: split text into masked chars ---------- */
+    function splitChars(el) {
+      var text = el.textContent;
+      // preserve existing inner markup for the closing/hero emphasis by walking children
+      function wrap(node, target) {
+        node.childNodes.forEach(function (child) {
+          if (child.nodeType === 3) {
+            child.textContent.split('').forEach(function (ch) {
+              var s = document.createElement('span');
+              s.className = 'char';
+              s.textContent = ch === ' ' ? ' ' : ch;
+              target.appendChild(s);
+            });
+          } else {
+            var clone = child.cloneNode(false);
+            target.appendChild(clone);
+            wrap(child, clone);
+          }
+        });
+      }
+      var frag = document.createElement('span');
+      frag.className = 'line-mask';
+      wrap(el, frag);
+      el.innerHTML = '';
+      el.appendChild(frag);
+      return frag.querySelectorAll('.char');
+    }
+
+    /* ---------- WebGL resonating orb (fixed background) ---------- */
+    var scrollGlow = 0;      // 0..1 driven by scroll
+    var pointer = { x: 0, y: 0 };
+    var hasGL = false;
+
+    function initGL() {
+      var canvas = document.getElementById('gl');
+      if (reduced || typeof THREE === 'undefined') return false;
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      } catch (e) { return false; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 4.2;
+
+      var uniforms = {
+        uTime:   { value: 0 },
+        uAmp:    { value: 1.0 },
+        uMix:    { value: 0.0 },
+        uColorA: { value: new THREE.Color('#0d0d12') },
+        uColorB: { value: new THREE.Color('#e8b84b') }
+      };
+
+      var vert = [
+        'uniform float uTime;',
+        'uniform float uAmp;',
+        'varying vec3 vNormal;',
+        'varying vec3 vView;',
+        'void main(){',
+        '  vec3 p = position;',
+        '  float d = sin(p.x*3.0 + uTime*1.2)*0.06',
+        '          + sin(p.y*4.0 + uTime*1.5)*0.05',
+        '          + sin(p.z*3.5 + uTime*1.1)*0.06;',
+        '  p += normal * d * uAmp;',
+        '  vec4 mv = modelViewMatrix * vec4(p,1.0);',
+        '  vNormal = normalize(normalMatrix * normal);',
+        '  vView = normalize(-mv.xyz);',
+        '  gl_Position = projectionMatrix * mv;',
+        '}'
+      ].join('\n');
+
+      var frag = [
+        'precision highp float;',
+        'uniform vec3 uColorA;',
+        'uniform vec3 uColorB;',
+        'uniform float uMix;',
+        'varying vec3 vNormal;',
+        'varying vec3 vView;',
+        'void main(){',
+        '  float fres = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 2.2);',
+        '  vec3 col = mix(uColorA, uColorB, fres);',
+        '  col += uColorB * fres * (0.5 + uMix);',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}'
+      ].join('\n');
+
+      var geo = new THREE.IcosahedronGeometry(1.15, 20);
+      var mat = new THREE.ShaderMaterial({ uniforms: uniforms, vertexShader: vert, fragmentShader: frag });
+      var orb = new THREE.Mesh(geo, mat);
+      scene.add(orb);
+
+      // wire halo
+      var halo = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.55, 3),
+        new THREE.MeshBasicMaterial({ color: 0xc8912a, wireframe: true, transparent: true, opacity: 0.10 })
+      );
+      scene.add(halo);
+
+      // drifting particles
+      var count = 320, pos = new Float32Array(count * 3);
+      for (var i = 0; i < count; i++) {
+        var r = 3 + Math.random() * 6;
+        var a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1);
+        pos[i*3]   = r * Math.sin(b) * Math.cos(a);
+        pos[i*3+1] = r * Math.sin(b) * Math.sin(a);
+        pos[i*3+2] = r * Math.cos(b) - 3;
+      }
+      var pg = new THREE.BufferGeometry();
+      pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      var pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xe8b84b, size: 0.018, transparent: true, opacity: 0.55 }));
+      scene.add(pts);
+
+      var clock = new THREE.Clock();
+      var running = true;
+      document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) tick(); });
+
+      function tick() {
+        if (!running) return;
+        var t = clock.getElapsedTime();
+        uniforms.uTime.value = t;
+        uniforms.uMix.value += (scrollGlow - uniforms.uMix.value) * 0.05;
+        // damped rotation toward pointer + slow autospin + scroll
+        var targetY = pointer.x * 0.6 + scrollGlow * 3.0;
+        var targetX = -pointer.y * 0.4;
+        orb.rotation.y += (targetY - orb.rotation.y) * 0.04 + 0.0015;
+        orb.rotation.x += (targetX - orb.rotation.x) * 0.04;
+        halo.rotation.y -= 0.0022; halo.rotation.z += 0.0011;
+        var s = 1 + scrollGlow * 0.12 + Math.sin(t * 1.5) * 0.01;
+        orb.scale.set(s, s, s);
+        pts.rotation.y = t * 0.02;
+        renderer.render(scene, camera);
+        requestAnimationFrame(tick);
+      }
+      tick();
+
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+      if (!isTouch) {
+        window.addEventListener('pointermove', function (e) {
+          pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+        });
+      }
+      return true;
+    }
+
+    hasGL = initGL();
+    if (!hasGL) { document.querySelector('.poster').style.display = 'block'; }
+
+    /* ---------- Lenis smooth scroll + GSAP ScrollTrigger ---------- */
+    if (typeof gsap !== 'undefined' && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+    if (!reduced && typeof Lenis !== 'undefined' && typeof gsap !== 'undefined') {
+      var lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+      // anchor links through Lenis
+      document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href');
+          if (id.length > 1) { e.preventDefault(); lenis.scrollTo(id, { offset: 0 }); }
+        });
+      });
+    }
+
+    /* ---------- headline char reveals ---------- */
+    if (typeof gsap !== 'undefined') {
+      document.querySelectorAll('[data-split]').forEach(function (el) {
+        var chars = splitChars(el);
+        gsap.set(el, { autoAlpha: 1 });
+        if (reduced) { gsap.set(chars, { yPercent: 0, opacity: 1 }); return; }
+        gsap.from(chars, {
+          yPercent: 120, opacity: 0, ease: 'power4.out', duration: 1.0, stagger: 0.03,
+          scrollTrigger: { trigger: el, start: 'top 88%' }
+        });
+      });
+
+      /* generic reveals */
+      if (!reduced) {
+        gsap.utils.toArray('[data-reveal]').forEach(function (el) {
+          gsap.fromTo(el, { y: 34, autoAlpha: 0 }, {
+            y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 90%' }
+          });
+        });
+      } else {
+        gsap.set('[data-reveal]', { autoAlpha: 1, y: 0 });
+      }
+
+      /* pinned resonance act */
+      if (!reduced && window.ScrollTrigger) {
+        var stage = document.querySelector('.stage');
+        var stageEls = gsap.utils.toArray('[data-stage-el]');
+        gsap.set(stageEls, { autoAlpha: 0, y: 40 });
+        var tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: stage, start: 'top top', end: '+=140%',
+            scrub: 1, pin: true, anticipatePin: 1,
+            onUpdate: function (self) { scrollGlow = self.progress; }
+          }
+        });
+        tl.to(stageEls, { autoAlpha: 1, y: 0, stagger: 0.12, ease: 'power2.out', duration: 0.4 })
+          .to({}, { duration: 0.6 })
+          .to(stageEls, { autoAlpha: 0.15, duration: 0.3 });
+      } else {
+        gsap.set('[data-stage-el]', { autoAlpha: 1, y: 0 });
+      }
+
+      /* horizontal collection */
+      if (!reduced && window.ScrollTrigger && window.innerWidth > 720) {
+        var track = document.querySelector('.h-track');
+        var wrap = document.querySelector('.collection .h-wrap');
+        gsap.to(track, {
+          x: function () { return -(track.scrollWidth - window.innerWidth); },
+          ease: 'none',
+          scrollTrigger: {
+            trigger: wrap, start: 'top 15%',
+            end: function () { return '+=' + (track.scrollWidth - window.innerWidth); },
+            scrub: 1, pin: true, invalidateOnRefresh: true
+          }
+        });
+      }
+
+      /* parallax bits */
+      if (!reduced) {
+        gsap.utils.toArray('[data-parallax]').forEach(function (el) {
+          gsap.to(el, {
+            yPercent: -22 * parseFloat(el.getAttribute('data-parallax') || 0.1) * 10,
+            ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true }
+          });
+        });
+      }
+
+      /* scroll progress bar */
+      var bar = document.querySelector('.progress');
+      if (window.ScrollTrigger) {
+        ScrollTrigger.create({
+          start: 0, end: 'max',
+          onUpdate: function (self) { gsap.set(bar, { scaleX: self.progress }); }
+        });
+      }
+    }
+
+    /* ---------- custom cursor ---------- */
+    if (!isTouch && !reduced) {
+      var cur = document.querySelector('.cursor');
+      var cx = window.innerWidth / 2, cy = window.innerHeight / 2, tx = cx, ty = cy;
+      window.addEventListener('pointermove', function (e) { tx = e.clientX; ty = e.clientY; });
+      (function loop() {
+        cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18;
+        cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%)';
+        requestAnimationFrame(loop);
+      })();
+      document.querySelectorAll('a, [data-cursor], .card').forEach(function (el) {
+        el.addEventListener('mouseenter', function () { cur.classList.add('grow'); });
+        el.addEventListener('mouseleave', function () { cur.classList.remove('grow'); });
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
