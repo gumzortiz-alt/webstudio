@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig as c } from "../config/site.config";
+---
+<BaseLayout title="Privacy Policy">
+  <div class="section max-w-3xl space-y-4">
+    <h1 class="heading">Privacy Policy</h1>
+    <p>If you use our contact form, we receive the name, email address, phone number, service and message you enter. We use them only to reply to you. We do not sell them.</p>
+    <p>The contact form uses Cloudflare Turnstile to block spam, and the site is hosted by Cloudflare.</p>
+    <p>To have your information deleted, contact {c.businessName} at {c.contact.email}.</p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import { siteConfig as c } from "../config/site.config";
+---
+<form id="contact-form" class="mx-auto mt-8 max-w-xl space-y-4">
+  <label class="block">Name<input class="field" name="name" autocomplete="name" required minlength="2" /></label>
+  <label class="block">Email<input class="field" type="email" name="email" autocomplete="email" required /></label>
+  <label class="block">Phone (optional)<input class="field" type="tel" name="phone" autocomplete="tel" /></label>
+  <label class="block">Service (optional)
+    <select class="field" name="service">
+      <option value="">Select a service</option>
+      {c.services.map((s) => <option>{s.title}</option>)}
+    </select>
+  </label>
+  <label class="block">Message<textarea class="field" name="message" rows="5" required minlength="10"></textarea></label>
+  <input class="hidden" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="cf-turnstile" data-sitekey={c.turnstileSiteKey}></div>
+  <button class="btn-primary w-full">Send message</button>
+  <p id="form-status" role="status" class="text-center"></p>
+</form>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  declare const turnstile: { reset(): void };
+  const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+  const status = document.querySelector("#form-status")!;
+  const button = form.querySelector("button")!;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    data.turnstileToken = data["cf-turnstile-response"] ?? "";
+    button.disabled = true;
+    status.textContent = "Sending...";
+    try {
+      const res = await fetch("/api/contact", { method: "POST", body: JSON.stringify(data) });
+      const out: { success: boolean; message: string; errors?: Record<string, string> } = await res.json();
+      status.textContent = [out.message, ...Object.values(out.errors ?? {})].join(" ");
+      if (out.success) form.reset();
+    } catch {
+      status.textContent = "Your message was not sent. Please call or email us.";
+    } finally {
+      button.disabled = false;
+      turnstile.reset();
+    }
+  });
+</script>
