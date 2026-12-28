@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "webstudio",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "observability": { "enabled": true }
+}
