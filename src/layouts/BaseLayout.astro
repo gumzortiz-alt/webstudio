@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+import { siteConfig as c } from "../config/site.config";
+import { businessSchema, telHref } from "../lib/business";
+
+interface Props { title?: string }
+const title = Astro.props.title
+  ? `${Astro.props.title} | ${c.businessName}`
+  : `${c.businessName} | ${c.tagline}`;
+const canonical = new URL(Astro.url.pathname, c.url).href;
+const links = [["Services", "/#services"], ["About", "/#about"], ["Contact", "/#contact"]];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={c.description} />
+    <link rel="canonical" href={canonical} />
+    {c.noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={c.description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" is:inline set:html={businessSchema(c)} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-white pb-20 text-gray-900 antialiased md:pb-0">
+    <header class="sticky top-0 z-10 border-b border-gray-100 bg-white">
+      <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Main">
+        <a href="/" class="font-bold">{c.businessName}</a>
+        <ul class="hidden gap-6 text-sm font-medium text-gray-600 md:flex">
+          {links.map(([label, href]) => <li><a href={href} class="hover:text-brand-600">{label}</a></li>)}
+        </ul>
+        <details class="relative md:hidden">
+          <summary class="cursor-pointer list-none rounded-md border border-gray-300 px-3 py-2 text-sm font-medium">Menu</summary>
+          <ul class="absolute right-0 mt-2 w-44 rounded-lg border border-gray-200 bg-white py-2 shadow-lg">
+            {links.map(([label, href]) => <li><a href={href} class="block px-4 py-2">{label}</a></li>)}
+          </ul>
+        </details>
+      </nav>
+    </header>
+    <main class="flex-1"><slot /></main>
+    <footer class="border-t border-gray-100 bg-gray-50 px-4 py-8 text-center text-sm text-gray-600">
+      <p>&copy; {new Date().getFullYear()} {c.businessName}</p>
+      <a href="/privacy" class="mt-2 inline-block underline">Privacy Policy</a>
+    </footer>
+    <a href={telHref(c.contact.phone)} class="btn-primary fixed inset-x-4 bottom-4 z-20 md:hidden">Tap to call</a>
+    <script>
+      const menu = document.querySelector("header details");
+      menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.removeAttribute("open")));
+    </script>
+  </body>
+</html>
